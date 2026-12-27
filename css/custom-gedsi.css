@@ -11,7 +11,9 @@
 
 /* Bingkai Pemutar Video Bahasa Isyarat */
 .video-frame {
-    max-width: 360px;
+    width: 100%;
+    max-width: 220px;
+    aspect-ratio: 9 / 16;
     background-color: #1a1c23;
     border-radius: 12px;
     overflow: hidden;
@@ -20,8 +22,9 @@
 
 .video-frame video {
     display: block;
-    max-height: 260px;
-    object-fit: cover;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
 }
 
 /* Tombol Pilihan Jawaban Kuis */
