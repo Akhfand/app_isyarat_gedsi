@@ -320,60 +320,9 @@
                             <h1 class="h4 mb-0 text-dark font-weight-bold">Pojok Literasi GEDSI (Gender Equality, Disability & Social Inclusion)</h1>
                         </div>
 
-                        <div class="row">
-                            <div class="col-lg-4 col-md-6 mb-4">
-                                <div class="card border-left-primary shadow-sm h-100">
-                                    <div class="card-body">
-                                        <h6 class="font-weight-bold text-primary"><i class="fas fa-comment-dots mr-2"></i>1. Identitas Budaya "Tuli"</h6>
-                                        <p class="small text-dark mb-0">Gunakan kata <strong>Tuli</strong> (huruf kapital) untuk menghormati identitas budaya dan komunitas pengguna bahasa isyarat. Hindari istilah medis atau berkonotasi negatif seperti "tunarungu" atau "bisu".</p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="col-lg-4 col-md-6 mb-4">
-                                <div class="card border-left-success shadow-sm h-100">
-                                    <div class="card-body">
-                                        <h6 class="font-weight-bold text-success"><i class="fas fa-hand-paper mr-2"></i>2. Tanya Sebelum Membantu</h6>
-                                        <p class="small text-dark mb-0">Jangan langsung memegang tangan teman netra atau mendorong kursi roda seseorang tanpa izin. Tanyakan dahulu: <em>"Permisi, apakah ada yang bisa saya bantu?"</em> dan ikuti arahan mereka.</p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="col-lg-4 col-md-6 mb-4">
-                                <div class="card border-left-info shadow-sm h-100">
-                                    <div class="card-body">
-                                        <h6 class="font-weight-bold text-info"><i class="fas fa-closed-captioning mr-2"></i>3. Aksesibilitas Konten Digital</h6>
-                                        <p class="small text-dark mb-0">Setiap materi video wajib dilengkapi takarir (<em>closed caption</em>), gambar memiliki teks alternatif (<em>alt-text</em>), dan antarmuka aplikasi menyediakan rasio kontras warna yang jelas.</p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="col-lg-4 col-md-6 mb-4">
-                                <div class="card border-left-warning shadow-sm h-100">
-                                    <div class="card-body">
-                                        <h6 class="font-weight-bold text-warning"><i class="fas fa-eye mr-2"></i>4. Jaga Kontak Mata Saat Berbicara</h6>
-                                        <p class="small text-dark mb-0">Saat berkomunikasi dengan teman Tuli melalui bantuan Juru Bahasa Isyarat (JBI), tetap arahkan pandangan dan bicara langsung kepada teman Tuli tersebut, bukan kepada penerjemahnya.</p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="col-lg-4 col-md-6 mb-4">
-                                <div class="card border-left-danger shadow-sm h-100">
-                                    <div class="card-body">
-                                        <h6 class="font-weight-bold text-danger"><i class="fas fa-balance-scale mr-2"></i>5. Hapus Stereotip Gender</h6>
-                                        <p class="small text-dark mb-0">Peran kepemimpinan, kemampuan teknis (IT/rekayasa), dan tanggung jawab tim tidak ditentukan oleh gender. Pastikan pembagian tugas di kampus maupun tempat kerja berjalan adil dan setara.</p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="col-lg-4 col-md-6 mb-4">
-                                <div class="card border-left-secondary shadow-sm h-100">
-                                    <div class="card-body">
-                                        <h6 class="font-weight-bold text-dark"><i class="fas fa-users mr-2"></i>6. "Nothing About Us Without Us"</h6>
-                                        <p class="small text-dark mb-0">Perancangan kebijakan, fasilitas publik, maupun produk teknologi inklusif wajib melibatkan penyandang disabilitas dan kelompok rentan sejak tahap perencanaan awal.</p>
-                                    </div>
-                                </div>
-                            </div>
+                        <!-- Wadah Materi Pojok GEDSI dari Supabase -->
+                        <div class="row" id="gedsi-materials-container">
+                            <div class="col-12 text-center py-4 text-muted">Memuat materi Pojok GEDSI...</div>
                         </div>
                     </div>
 
@@ -504,6 +453,35 @@
     </div>
 
     <!-- MODAL PREVIEW VIDEO KAMUS -->
+    <div class="modal fade" id="dictVideoModal" tabindex="-1" role="dialog" aria-labelledby="dictModalTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-light">
+                    <h5 class="modal-title font-weight-bold text-dark" id="dictModalTitle">Kata Isyarat</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Tutup">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body text-center p-4">
+                    <span id="dictModalModeBadge" class="badge badge-primary mb-2">BISINDO</span>
+                    <div class="video-frame mx-auto mb-3">
+                        <video id="dict-video-player" class="w-100 rounded" autoplay loop muted playsinline>
+                            <source id="dict-video-source" src="" type="video/mp4">
+                        </video>
+                    </div>
+                    <div class="btn-group btn-group-sm mb-3" role="group">
+                        <button type="button" id="dict-speed-normal" class="btn btn-secondary active" onclick="setDictVideoSpeed(1.0)">Normal (1x)</button>
+                        <button type="button" id="dict-speed-slow" class="btn btn-outline-secondary" onclick="setDictVideoSpeed(0.5)">Lambat (0.5x)</button>
+                    </div>
+                    <div class="alert alert-light border text-left small text-dark mb-0">
+                        <strong>Panduan Gerakan:</strong>
+                        <p id="dictModalDesc" class="mb-0 mt-1"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- MODAL PERAYAAN SELESAI KUIS -->
     <div class="modal fade" id="quizCompleteModal" tabindex="-1" role="dialog" aria-labelledby="completeModalTitle" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered" role="document">

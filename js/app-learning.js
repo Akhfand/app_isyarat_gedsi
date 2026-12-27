@@ -7,6 +7,7 @@ let activeDictCategory = "ALL";
 
 let dictionaryData = [];
 let curriculumData = {};
+let gedsiMaterials = [];
 
 let activeChapterId = 1;
 let currentQuestionIndex = 0;
@@ -19,6 +20,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     updateTopbarUI();
     setSignMode(currentMode, false);
     renderDictionary();
+    renderGedsiMaterials();
     await renderLeaderboard();
 });
 
@@ -108,6 +110,13 @@ async function loadAllDataFromSupabase() {
 
     if (dictRows) dictionaryData = dictRows;
     renderCategoryFilters();
+
+    const { data: gedsiRows } = await supabaseClient
+    .from("gedsi_articles")
+    .select("*")
+    .order("id", { ascending: true });
+
+    gedsiMaterials = gedsiRows || [];
 
     // Ambil Bab & Soal
     const { data: chapters } = await supabaseClient.from("chapters").select("*").order("id");
@@ -501,4 +510,56 @@ async function logoutUser() {
     await supabaseClient.auth.signOut();
     localStorage.removeItem('signMode');
     window.location.href = "index.html";
+}
+
+// Render Kartu Materi Pojok GEDSI
+function renderGedsiMaterials() {
+    const container = document.getElementById("gedsi-materials-container");
+    if (!container) return;
+
+    if (gedsiMaterials.length === 0) {
+        container.innerHTML = `<div class="col-12 text-center py-4 text-muted">Belum ada materi literasi GEDSI.</div>`;
+        return;
+    }
+
+    const iconMap = {
+        primary: "fa-comment-dots",
+        success: "fa-hand-paper",
+        info: "fa-closed-captioning",
+        warning: "fa-eye",
+        danger: "fa-balance-scale",
+        secondary: "fa-users"
+    };
+
+    container.innerHTML = gedsiMaterials.map(item => {
+        const color = item.badge_color || "primary";
+        const titleColor = color === "secondary" ? "text-dark" : `text-${color}`;
+        const iconClass = iconMap[color] || "fa-book-open";
+
+        const points = (item.key_points || "")
+            .split("\n")
+            .map(line => line.trim())
+            .filter(Boolean);
+
+        const pointsHtml = points.length > 0
+            ? `<hr class="my-2"><ul class="small text-dark pl-3 mb-0">${points.map(p => `<li class="mb-1">${p}</li>`).join("")}</ul>`
+            : "";
+
+        return `
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card border-left-${color} shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="mb-2">
+                            <span class="badge badge-${color}">${item.category}</span>
+                        </div>
+                        <h6 class="font-weight-bold ${titleColor}">
+                            <i class="fas ${iconClass} mr-2"></i>${item.title}
+                        </h6>
+                        <p class="small text-dark mb-0">${item.summary}</p>
+                        ${pointsHtml}
+                    </div>
+                </div>
+            </div>
+        `;
+    }).join("");
 }
