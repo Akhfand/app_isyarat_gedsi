@@ -43,7 +43,7 @@ async function checkUserSession() {
             userNameEl.innerText = profile.full_name;
             userXP = profile.total_xp;
             userStreak = profile.streak_days;
-            currentMode = profile.preferred_mode || 'BISINDO';
+            currentMode = 'BISINDO';
 
             // Tampilkan menu Panel Admin jika role === 'admin'
             if (profile.role === 'admin') {

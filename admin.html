@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <title>Panel Admin Materi - IsyaratInklusi GEDSI</title>
+    <title>Panel Admin Materi - IsyaratGEDSI</title>
     <link href="vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">
     <link href="https://fonts.googleapis.com/css?family=Nunito:400,600,700,800" rel="stylesheet">
     <link href="css/sb-admin-2.min.css" rel="stylesheet">
@@ -13,8 +13,8 @@
         <!-- Header -->
         <div class="d-flex justify-content-between align-items-center mb-4">
             <div>
-                <h1 class="h4 font-weight-bold text-dark mb-0">Panel Admin Konten (BISINDO / SIBI / GEDSI)</h1>
-                <p class="small text-muted mb-0">Kelola kamus bahasa isyarat, unggah video, dan tambahkan soal kuis.</p>
+                <h1 class="h4 font-weight-bold text-dark mb-0">Panel Admin Konten (BISINDO &amp; GEDSI)</h1>
+                <p class="small text-muted mb-0">Kelola kamus bahasa isyarat BISINDO, soal kuis, dan materi Pojok GEDSI.</p>
             </div>
             <a href="index.html" class="btn btn-outline-primary btn-sm font-weight-bold">
                 <i class="fas fa-arrow-left mr-1"></i> Kembali ke Aplikasi
@@ -32,14 +32,19 @@
         <!-- Konten Utama Admin (Hanya tampil setelah terverifikasi Admin) -->
         <div id="admin-workspace" class="d-none">
             <div class="row">
-                <!-- FORM 1: TAMBAH KOSAKATA KAMUS -->
+                <!-- FORM 1: TAMBAH / EDIT KOSAKATA KAMUS (BISINDO) -->
                 <div class="col-lg-6 mb-4">
-                    <div class="card shadow border-0 h-100">
-                        <div class="card-header bg-primary text-white font-weight-bold">
-                            <i class="fas fa-book-open mr-2"></i> 1. Tambah Kosakata Kamus Isyarat
+                    <div class="card shadow border-0 h-100" id="dict-form-card">
+                        <div class="card-header bg-primary text-white font-weight-bold d-flex justify-content-between align-items-center" id="dict-form-header">
+                            <span id="dict-form-title"><i class="fas fa-book-open mr-2"></i> 1. Tambah Kosakata Kamus BISINDO</span>
+                            <button type="button" id="btn-cancel-edit-dict" class="btn btn-sm btn-light text-dark font-weight-bold d-none" onclick="resetDictForm()">
+                                Batal Edit
+                            </button>
                         </div>
                         <div class="card-body">
                             <form id="form-dictionary">
+                                <input type="hidden" id="dict-edit-id" value="">
+
                                 <div class="form-row">
                                     <div class="form-group col-md-7">
                                         <label class="small font-weight-bold text-dark">Kata / Frasa</label>
@@ -54,21 +59,12 @@
                                 <div class="form-group">
                                     <label class="small font-weight-bold text-primary">Video Peragaan BISINDO (.mp4) - Opsional</label>
                                     <input type="file" id="dict-vid-bisindo" class="form-control-file small" accept="video/mp4,video/webm">
+                                    <small id="dict-current-video-info" class="form-text text-muted d-none"></small>
                                 </div>
+
                                 <div class="form-group">
                                     <label class="small font-weight-bold text-dark">Panduan Gerakan BISINDO</label>
-                                    <textarea id="dict-desc-bisindo" class="form-control" rows="2" placeholder="Jelaskan bentuk tangan & ekspresi wajah..." required></textarea>
-                                </div>
-
-                                <hr>
-
-                                <div class="form-group">
-                                    <label class="small font-weight-bold text-success">Video Peragaan SIBI (.mp4) - Opsional</label>
-                                    <input type="file" id="dict-vid-sibi" class="form-control-file small" accept="video/mp4,video/webm">
-                                </div>
-                                <div class="form-group">
-                                    <label class="small font-weight-bold text-dark">Panduan Gerakan SIBI</label>
-                                    <textarea id="dict-desc-sibi" class="form-control" rows="2" placeholder="Jelaskan gerakan tangan versi SIBI..." required></textarea>
+                                    <textarea id="dict-desc-bisindo" class="form-control" rows="4" placeholder="Jelaskan bentuk tangan, arah gerakan, dan ekspresi wajah..." required></textarea>
                                 </div>
 
                                 <button type="submit" id="btn-save-dict" class="btn btn-primary btn-block font-weight-bold">
@@ -79,11 +75,11 @@
                     </div>
                 </div>
 
-                <!-- FORM 2: TAMBAH SOAL KUIS -->
+                <!-- FORM 2: TAMBAH SOAL KUIS (BISINDO / GEDSI) -->
                 <div class="col-lg-6 mb-4">
                     <div class="card shadow border-0 h-100">
                         <div class="card-header bg-success text-white font-weight-bold">
-                            <i class="fas fa-question-circle mr-2"></i> 2. Tambah Soal Kuis (Video / Studi Kasus GEDSI)
+                            <i class="fas fa-question-circle mr-2"></i> 2. Tambah Soal Kuis (Video BISINDO / Studi Kasus)
                         </div>
                         <div class="card-body">
                             <form id="form-quiz">
@@ -91,46 +87,32 @@
                                     <div class="form-group col-md-6">
                                         <label class="small font-weight-bold text-dark">Pilih Bab</label>
                                         <select id="quiz-chapter" class="custom-select" required>
-                                            <option value="1">Bab 1: Komunikasi & Budaya Tuli</option>
-                                            <option value="2">Bab 2: Kesetaraan Gender & Inklusi</option>
-                                            <option value="3">Bab 3: Darurat & Advokasi Sosial</option>
+                                            <option value="1">Bab 1: Komunikasi &amp; Budaya Tuli</option>
+                                            <option value="2">Bab 2: Kesetaraan Gender &amp; Inklusi</option>
+                                            <option value="3">Bab 3: Darurat &amp; Advokasi Sosial</option>
                                         </select>
                                     </div>
                                     <div class="form-group col-md-6">
                                         <label class="small font-weight-bold text-dark">Tipe Soal</label>
                                         <select id="quiz-type" class="custom-select" onchange="toggleQuizVideoFields()" required>
                                             <option value="gedsi">Studi Kasus GEDSI (Teks)</option>
-                                            <option value="video">Tebak Video Isyarat</option>
+                                            <option value="video">Tebak Video Isyarat (BISINDO)</option>
                                         </select>
                                     </div>
                                 </div>
 
-                                <!-- Input Video (Muncul jika tipe soal = video) -->
+                                <!-- Input Video BISINDO (Muncul jika tipe soal = video) -->
                                 <div id="quiz-video-inputs" class="p-3 bg-light rounded border mb-3 d-none">
-                                    <!-- Pilihan Video BISINDO -->
-                                    <div class="form-group mb-3">
+                                    <div class="form-group mb-0">
                                         <label class="small font-weight-bold text-primary">Video Soal BISINDO</label>
-                                        <select id="quiz-existing-bisindo" class="custom-select custom-select-sm mb-2" onchange="toggleFileUploadInput('bisindo')">
+                                        <select id="quiz-existing-bisindo" class="custom-select custom-select-sm mb-2" onchange="toggleFileUploadInput()">
                                             <option value="">-- Upload File BISINDO Baru di Bawah --</option>
                                         </select>
                                         <div id="wrap-upload-bisindo">
                                             <input type="file" id="quiz-vid-bisindo" class="form-control-file small" accept="video/mp4,video/webm">
                                         </div>
                                     </div>
-
-                                    <hr class="my-2">
-
-                                    <!-- Pilihan Video SIBI -->
-                                    <div class="form-group mb-0">
-                                        <label class="small font-weight-bold text-success">Video Soal SIBI</label>
-                                        <select id="quiz-existing-sibi" class="custom-select custom-select-sm mb-2" onchange="toggleFileUploadInput('sibi')">
-                                            <option value="">-- Upload File SIBI Baru di Bawah --</option>
-                                        </select>
-                                        <div id="wrap-upload-sibi">
-                                            <input type="file" id="quiz-vid-sibi" class="form-control-file small" accept="video/mp4,video/webm">
-                                        </div>
-                                    </div>
-                                </div>>
+                                </div>
 
                                 <div class="form-group">
                                     <label class="small font-weight-bold text-dark">Pertanyaan / Narasi Kasus</label>
@@ -174,10 +156,10 @@
                 </div>
             </div>
 
-            <!-- DAFTAR & HAPUS KOSAKATA KAMUS -->
+            <!-- DAFTAR, EDIT & HAPUS KOSAKATA KAMUS -->
             <div class="card shadow border-0">
                 <div class="card-header bg-dark text-white font-weight-bold d-flex justify-content-between align-items-center">
-                    <span><i class="fas fa-list mr-2"></i> Kelola Daftar Kosakata Kamus</span>
+                    <span><i class="fas fa-list mr-2"></i> Kelola Daftar Kosakata Kamus (BISINDO)</span>
                     <button class="btn btn-sm btn-outline-light" onclick="loadAdminDictionaryList()">
                         <i class="fas fa-sync-alt"></i> Segarkan
                     </button>
@@ -190,13 +172,12 @@
                                     <th style="width: 50px;" class="text-center">No</th>
                                     <th>Kata / Frasa</th>
                                     <th>Kategori</th>
-                                    <th class="text-center">Video BISINDO</th>
-                                    <th class="text-center">Video SIBI</th>
-                                    <th style="width: 110px;" class="text-center">Aksi</th>
+                                    <th style="width: 150px;" class="text-center">Video BISINDO</th>
+                                    <th style="width: 170px;" class="text-center">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody id="admin-dict-table-body">
-                                <tr><td colspan="6" class="text-center">Memuat data kamus...</td></tr>
+                                <tr><td colspan="5" class="text-center">Memuat data kamus...</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -238,10 +219,11 @@
                     </div>
                 </div>
             </div>
+
             <!-- KELOLA MATERI POJOK GEDSI (TAMBAH, EDIT, HAPUS) -->
             <div class="card shadow border-0 mt-4" id="gedsi-admin-section">
                 <div class="card-header bg-info text-white font-weight-bold d-flex justify-content-between align-items-center">
-                    <span><i class="fas fa-universal-access mr-2"></i> 3. Kelola Materi Pojok GEDSI (Tambah & Edit)</span>
+                    <span><i class="fas fa-universal-access mr-2"></i> 3. Kelola Materi Pojok GEDSI (Tambah &amp; Edit)</span>
                     <button class="btn btn-sm btn-outline-light" onclick="loadAdminGedsiList()">
                         <i class="fas fa-sync-alt"></i> Segarkan
                     </button>
@@ -325,6 +307,15 @@
         let cachedQuizList = [];
         let cachedGedsiList = [];
 
+        function escapeHtml(text) {
+            return String(text || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
         // Cek apakah user yang masuk benar-benar Admin
         document.addEventListener("DOMContentLoaded", async () => {
             const { data: { user } } = await supabaseClient.auth.getUser();
@@ -346,11 +337,10 @@
                 return;
             }
 
-            // Lolos verifikasi Admin
             document.getElementById("admin-workspace").classList.remove("d-none");
             await loadAdminDictionaryList();
             await loadAdminQuizList();
-            await loadAdminQuizList();
+            await loadAdminGedsiList();
         });
 
         function toggleQuizVideoFields() {
@@ -364,11 +354,10 @@
             }
         }
 
-        // Sembunyikan input upload file jika admin memilih video yang sudah ada
-        function toggleFileUploadInput(mode) {
-            const selectEl = document.getElementById(`quiz-existing-${mode}`);
-            const uploadWrap = document.getElementById(`wrap-upload-${mode}`);
-            const fileInput = document.getElementById(`quiz-vid-${mode}`);
+        function toggleFileUploadInput() {
+            const selectEl = document.getElementById("quiz-existing-bisindo");
+            const uploadWrap = document.getElementById("wrap-upload-bisindo");
+            const fileInput = document.getElementById("quiz-vid-bisindo");
 
             if (selectEl.value !== "") {
                 uploadWrap.classList.add("d-none");
@@ -378,26 +367,19 @@
             }
         }
 
-        // Isi dropdown dengan video dari Kamus & folder Storage 'sign-videos'
+        // Isi dropdown video BISINDO dari Kamus & folder Storage 'sign-videos/bisindo'
         async function populateExistingVideoDropdowns() {
             const selectBisindo = document.getElementById("quiz-existing-bisindo");
-            const selectSibi = document.getElementById("quiz-existing-sibi");
-            if (!selectBisindo || !selectSibi) return;
+            if (!selectBisindo) return;
 
             const bisindoMap = new Map();
-            const sibiMap = new Map();
 
-            // 1. Ambil video yang sudah tertaut di Kamus (label lebih mudah dibaca)
             cachedDictList.forEach(item => {
                 if (item.video_bisindo && item.video_bisindo.startsWith("http")) {
                     bisindoMap.set(item.video_bisindo, `[Kamus] ${item.kata}`);
                 }
-                if (item.video_sibi && item.video_sibi.startsWith("http")) {
-                    sibiMap.set(item.video_sibi, `[Kamus] ${item.kata}`);
-                }
             });
 
-            // 2. Ambil juga file lain yang ada di bucket Storage 'sign-videos'
             const { data: bisindoFiles } = await supabaseClient.storage.from('sign-videos').list('bisindo');
             if (bisindoFiles) {
                 bisindoFiles.forEach(file => {
@@ -408,41 +390,22 @@
                 });
             }
 
-            const { data: sibiFiles } = await supabaseClient.storage.from('sign-videos').list('sibi');
-            if (sibiFiles) {
-                sibiFiles.forEach(file => {
-                    if (file.name && !file.name.startsWith('.')) {
-                        const url = supabaseClient.storage.from('sign-videos').getPublicUrl(`sibi/${file.name}`).data.publicUrl;
-                        if (!sibiMap.has(url)) sibiMap.set(url, `[Storage] ${file.name}`);
-                    }
-                });
-            }
-
-            // Render opsi dropdown BISINDO
             let htmlBisindo = `<option value="">-- Upload File BISINDO Baru di Bawah --</option>`;
             bisindoMap.forEach((label, url) => {
-                htmlBisindo += `<option value="${url}">${label}</option>`;
+                htmlBisindo += `<option value="${escapeHtml(url)}">${escapeHtml(label)}</option>`;
             });
             selectBisindo.innerHTML = htmlBisindo;
-            toggleFileUploadInput('bisindo');
-
-            // Render opsi dropdown SIBI
-            let htmlSibi = `<option value="">-- Upload File SIBI Baru di Bawah --</option>`;
-            sibiMap.forEach((label, url) => {
-                htmlSibi += `<option value="${url}">${label}</option>`;
-            });
-            selectSibi.innerHTML = htmlSibi;
-            toggleFileUploadInput('sibi');
+            toggleFileUploadInput();
         }
 
-        // Helper upload video baru ke bucket 'sign-videos'
         async function uploadVideoIfPresent(fileInputId, folder, slugName) {
             const input = document.getElementById(fileInputId);
             if (!input || !input.files || input.files.length === 0) return null;
 
             const file = input.files[0];
             const ext = file.name.split('.').pop();
-            const filePath = `${folder}/${slugName}_${Date.now()}.${ext}`;
+            const safeSlug = slugName.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'kosakata';
+            const filePath = `${folder}/${safeSlug}_${Date.now()}.${ext}`;
 
             const { error } = await supabaseClient.storage
                 .from('sign-videos')
@@ -457,59 +420,11 @@
             return data.publicUrl;
         }
 
-        // Muat daftar kamus
-        async function loadAdminDictionaryList() {
-            const tbody = document.getElementById("admin-dict-table-body");
-            const { data, error } = await supabaseClient
-                .from("dictionary")
-                .select("*")
-                .order("id", { ascending: false });
-
-            if (error) {
-                tbody.innerHTML = `<tr><td colspan="6" class="text-center text-danger">Gagal memuat data: ${error.message}</td></tr>`;
-                return;
-            }
-
-            cachedDictList = data || [];
-            await populateExistingVideoDropdowns();
-
-            if (cachedDictList.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="text-center">Belum ada kosakata di kamus.</td></tr>`;
-                return;
-            }
-
-            tbody.innerHTML = cachedDictList.map((item, idx) => {
-                const hasBisindo = item.video_bisindo && item.video_bisindo.startsWith("http")
-                    ? `<span class="badge badge-success">Tersedia</span>`
-                    : `<span class="badge badge-secondary">Teks Saja</span>`;
-                const hasSibi = item.video_sibi && item.video_sibi.startsWith("http")
-                    ? `<span class="badge badge-success">Tersedia</span>`
-                    : `<span class="badge badge-secondary">Teks Saja</span>`;
-
-                return `
-                    <tr>
-                        <td class="text-center align-middle">${idx + 1}</td>
-                        <td class="font-weight-bold text-dark align-middle">${item.kata}</td>
-                        <td class="align-middle"><span class="badge badge-light border">${item.kategori}</span></td>
-                        <td class="text-center align-middle">${hasBisindo}</td>
-                        <td class="text-center align-middle">${hasSibi}</td>
-                        <td class="text-center align-middle">
-                            <button class="btn btn-danger btn-sm font-weight-bold" onclick="deleteDictionaryItem(${item.id})">
-                                <i class="fas fa-trash-alt mr-1"></i> Hapus
-                            </button>
-                        </td>
-                    </tr>
-                `;
-            }).join("");
-        }
-
-        // Ekstrak path file Storage dari URL publik Supabase
         function extractStoragePath(publicUrl) {
             if (!publicUrl || !publicUrl.includes('/sign-videos/')) return null;
             return decodeURIComponent(publicUrl.split('/sign-videos/')[1]);
         }
 
-        // Hapus file dari Storage HANYA jika tidak lagi dipakai oleh Kamus maupun Soal Kuis lain
         async function safeRemoveStorageVideos(urlsToCheck) {
             for (const url of urlsToCheck) {
                 const path = extractStoragePath(url);
@@ -524,7 +439,96 @@
             }
         }
 
-        // Hapus item kamus
+        // =========================================================
+        // 1. KELOLA KAMUS BISINDO (LOAD, TAMBAH, EDIT, HAPUS)
+        // =========================================================
+        async function loadAdminDictionaryList() {
+            const tbody = document.getElementById("admin-dict-table-body");
+            const { data, error } = await supabaseClient
+                .from("dictionary")
+                .select("*")
+                .order("id", { ascending: false });
+
+            if (error) {
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center text-danger">Gagal memuat data: ${escapeHtml(error.message)}</td></tr>`;
+                return;
+            }
+
+            cachedDictList = data || [];
+            await populateExistingVideoDropdowns();
+
+            if (cachedDictList.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center">Belum ada kosakata di kamus.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = cachedDictList.map((item, idx) => {
+                const hasBisindo = item.video_bisindo && item.video_bisindo.startsWith("http")
+                    ? `<span class="badge badge-success">Tersedia</span>`
+                    : `<span class="badge badge-secondary">Teks Saja</span>`;
+
+                return `
+                    <tr>
+                        <td class="text-center align-middle">${idx + 1}</td>
+                        <td class="font-weight-bold text-dark align-middle">${escapeHtml(item.kata)}</td>
+                        <td class="align-middle"><span class="badge badge-light border">${escapeHtml(item.kategori)}</span></td>
+                        <td class="text-center align-middle">${hasBisindo}</td>
+                        <td class="text-center align-middle text-nowrap">
+                            <button class="btn btn-warning btn-sm font-weight-bold text-dark mr-1" onclick="editDictionaryItem(${item.id})">
+                                <i class="fas fa-edit mr-1"></i> Edit
+                            </button>
+                            <button class="btn btn-danger btn-sm font-weight-bold" onclick="deleteDictionaryItem(${item.id})">
+                                <i class="fas fa-trash-alt mr-1"></i> Hapus
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        function editDictionaryItem(id) {
+            const item = cachedDictList.find(d => d.id === id);
+            if (!item) return;
+
+            document.getElementById("dict-edit-id").value = item.id;
+            document.getElementById("dict-kata").value = item.kata;
+            document.getElementById("dict-kategori").value = item.kategori;
+            document.getElementById("dict-desc-bisindo").value = item.desc_bisindo || "";
+            document.getElementById("dict-vid-bisindo").value = "";
+
+            const infoEl = document.getElementById("dict-current-video-info");
+            if (item.video_bisindo && item.video_bisindo.startsWith("http")) {
+                infoEl.innerHTML = `Video saat ini: <a href="${escapeHtml(item.video_bisindo)}" target="_blank" rel="noopener noreferrer" class="font-weight-bold">Lihat video</a>. Kosongkan file jika tidak ingin menggantinya.`;
+            } else {
+                infoEl.innerText = "Video saat ini: Belum ada (teks saja).";
+            }
+            infoEl.classList.remove("d-none");
+
+            document.getElementById("dict-form-header").className = "card-header bg-warning text-dark font-weight-bold d-flex justify-content-between align-items-center";
+            document.getElementById("dict-form-title").innerHTML = `<i class="fas fa-edit mr-2"></i> Edit Kosakata: ${escapeHtml(item.kata)}`;
+            document.getElementById("btn-save-dict").className = "btn btn-warning text-dark btn-block font-weight-bold";
+            document.getElementById("btn-save-dict").innerHTML = `<i class="fas fa-check mr-1"></i> Simpan Perubahan`;
+            document.getElementById("btn-cancel-edit-dict").classList.remove("d-none");
+
+            document.getElementById("dict-form-card").scrollIntoView({ behavior: "smooth" });
+            document.getElementById("dict-kata").focus();
+        }
+
+        function resetDictForm() {
+            document.getElementById("form-dictionary").reset();
+            document.getElementById("dict-edit-id").value = "";
+
+            const infoEl = document.getElementById("dict-current-video-info");
+            infoEl.innerText = "";
+            infoEl.classList.add("d-none");
+
+            document.getElementById("dict-form-header").className = "card-header bg-primary text-white font-weight-bold d-flex justify-content-between align-items-center";
+            document.getElementById("dict-form-title").innerHTML = `<i class="fas fa-book-open mr-2"></i> 1. Tambah Kosakata Kamus BISINDO`;
+            document.getElementById("btn-save-dict").className = "btn btn-primary btn-block font-weight-bold";
+            document.getElementById("btn-save-dict").innerHTML = `<i class="fas fa-save mr-1"></i> Simpan ke Kamus`;
+            document.getElementById("btn-cancel-edit-dict").classList.add("d-none");
+        }
+
         async function deleteDictionaryItem(id) {
             const item = cachedDictList.find(d => d.id === id);
             if (!item) return;
@@ -535,6 +539,10 @@
                 const { error } = await supabaseClient.from("dictionary").delete().eq("id", id);
                 if (error) throw error;
 
+                if (String(document.getElementById("dict-edit-id").value) === String(id)) {
+                    resetDictForm();
+                }
+
                 await loadAdminDictionaryList();
                 await safeRemoveStorageVideos([item.video_bisindo, item.video_sibi]);
                 await populateExistingVideoDropdowns();
@@ -543,7 +551,72 @@
             }
         }
 
-        // Muat daftar soal kuis
+        document.getElementById("form-dictionary").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById("btn-save-dict");
+            const editId = document.getElementById("dict-edit-id").value;
+            btn.disabled = true;
+            btn.innerText = "Menyimpan...";
+
+            try {
+                const kata = document.getElementById("dict-kata").value.trim();
+                const kategori = document.getElementById("dict-kategori").value.trim();
+                const descBisindo = document.getElementById("dict-desc-bisindo").value.trim();
+                const newUploadedUrl = await uploadVideoIfPresent("dict-vid-bisindo", "bisindo", kata);
+
+                if (editId) {
+                    const existingItem = cachedDictList.find(d => String(d.id) === String(editId));
+                    const oldVideoUrl = existingItem ? existingItem.video_bisindo : null;
+
+                    const payload = {
+                        kata: kata,
+                        kategori: kategori,
+                        desc_bisindo: descBisindo,
+                        video_bisindo: newUploadedUrl || oldVideoUrl
+                    };
+
+                    const { error } = await supabaseClient
+                        .from("dictionary")
+                        .update(payload)
+                        .eq("id", editId);
+
+                    if (error) throw error;
+
+                    resetDictForm();
+                    await loadAdminDictionaryList();
+
+                    if (newUploadedUrl && oldVideoUrl && oldVideoUrl !== newUploadedUrl) {
+                        await safeRemoveStorageVideos([oldVideoUrl]);
+                        await populateExistingVideoDropdowns();
+                    }
+                } else {
+                    const { error } = await supabaseClient.from("dictionary").insert({
+                        kata: kata,
+                        kategori: kategori,
+                        video_bisindo: newUploadedUrl,
+                        desc_bisindo: descBisindo
+                    });
+
+                    if (error) throw error;
+
+                    resetDictForm();
+                    await loadAdminDictionaryList();
+                }
+            } catch (err) {
+                alert("Error: " + err.message);
+                if (editId) {
+                    btn.innerHTML = '<i class="fas fa-check mr-1"></i> Simpan Perubahan';
+                } else {
+                    btn.innerHTML = '<i class="fas fa-save mr-1"></i> Simpan ke Kamus';
+                }
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        // =========================================================
+        // 2. KELOLA SOAL KUIS (LOAD, TAMBAH, HAPUS)
+        // =========================================================
         async function loadAdminQuizList() {
             const tbody = document.getElementById("admin-quiz-table-body");
             const { data, error } = await supabaseClient
@@ -553,7 +626,7 @@
                 .order("id", { ascending: false });
 
             if (error) {
-                tbody.innerHTML = `<tr><td colspan="5" class="text-center text-danger">Gagal memuat soal: ${error.message}</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center text-danger">Gagal memuat soal: ${escapeHtml(error.message)}</td></tr>`;
                 return;
             }
 
@@ -582,8 +655,8 @@
                     <tr>
                         <td class="text-center font-weight-bold align-middle">Bab ${q.chapter_id}</td>
                         <td class="text-center align-middle">${typeBadge}</td>
-                        <td class="small text-dark align-middle">${q.question}</td>
-                        <td class="small text-success font-weight-bold align-middle">${correctText}</td>
+                        <td class="small text-dark align-middle">${escapeHtml(q.question)}</td>
+                        <td class="small text-success font-weight-bold align-middle">${escapeHtml(correctText)}</td>
                         <td class="text-center align-middle">
                             <button class="btn btn-danger btn-sm font-weight-bold" onclick="deleteQuizItem(${q.id})">
                                 <i class="fas fa-trash-alt mr-1"></i> Hapus
@@ -594,7 +667,6 @@
             }).join("");
         }
 
-        // Hapus soal kuis
         async function deleteQuizItem(id) {
             const item = cachedQuizList.find(q => q.id === id);
             if (!item) return;
@@ -613,43 +685,6 @@
             }
         }
 
-        // Submit Form Kamus
-        document.getElementById("form-dictionary").addEventListener("submit", async (e) => {
-            e.preventDefault();
-            const btn = document.getElementById("btn-save-dict");
-            btn.disabled = true;
-            btn.innerText = "Menyimpan...";
-
-            try {
-                const kata = document.getElementById("dict-kata").value.trim();
-                const kategori = document.getElementById("dict-kategori").value.trim();
-                const slug = kata.toLowerCase().replace(/\s+/g, '_');
-
-                const urlBisindo = await uploadVideoIfPresent("dict-vid-bisindo", "bisindo", slug);
-                const urlSibi = await uploadVideoIfPresent("dict-vid-sibi", "sibi", slug);
-
-                const { error } = await supabaseClient.from("dictionary").insert({
-                    kata: kata,
-                    kategori: kategori,
-                    video_bisindo: urlBisindo,
-                    video_sibi: urlSibi,
-                    desc_bisindo: document.getElementById("dict-desc-bisindo").value.trim(),
-                    desc_sibi: document.getElementById("dict-desc-sibi").value.trim()
-                });
-
-                if (error) throw error;
-
-                e.target.reset();
-                await loadAdminDictionaryList();
-            } catch (err) {
-                alert("Error: " + err.message);
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = '<i class="fas fa-save mr-1"></i> Simpan ke Kamus';
-            }
-        });
-
-        // Submit Form Kuis (Mendukung video yang sudah diupload maupun file baru)
         document.getElementById("form-quiz").addEventListener("submit", async (e) => {
             e.preventDefault();
             const btn = document.getElementById("btn-save-quiz");
@@ -660,19 +695,12 @@
                 const chapterId = parseInt(document.getElementById("quiz-chapter").value);
                 const type = document.getElementById("quiz-type").value;
                 let urlBisindo = null;
-                let urlSibi = null;
 
                 if (type === "video") {
                     const existingBisindo = document.getElementById("quiz-existing-bisindo").value;
-                    const existingSibi = document.getElementById("quiz-existing-sibi").value;
-
                     urlBisindo = existingBisindo !== ""
                         ? existingBisindo
                         : await uploadVideoIfPresent("quiz-vid-bisindo", "bisindo", `quiz_bab${chapterId}`);
-
-                    urlSibi = existingSibi !== ""
-                        ? existingSibi
-                        : await uploadVideoIfPresent("quiz-vid-sibi", "sibi", `quiz_bab${chapterId}`);
                 }
 
                 const optionsArray = [
@@ -685,7 +713,6 @@
                     chapter_id: chapterId,
                     type: type,
                     video_bisindo: urlBisindo,
-                    video_sibi: urlSibi,
                     question: document.getElementById("quiz-question").value.trim(),
                     options: optionsArray,
                     correct_index: parseInt(document.getElementById("quiz-correct").value),
@@ -706,7 +733,7 @@
         });
 
         // =========================================================
-        // KELOLA MATERI POJOK GEDSI (LOAD, TAMBAH, EDIT, HAPUS)
+        // 3. KELOLA MATERI POJOK GEDSI (LOAD, TAMBAH, EDIT, HAPUS)
         // =========================================================
         async function loadAdminGedsiList() {
             const tbody = document.getElementById("admin-gedsi-table-body");
@@ -716,7 +743,7 @@
                 .order("id", { ascending: true });
 
             if (error) {
-                tbody.innerHTML = `<tr><td colspan="5" class="text-center text-danger">Gagal memuat materi: ${error.message}</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center text-danger">Gagal memuat materi: ${escapeHtml(error.message)}</td></tr>`;
                 return;
             }
 
@@ -729,10 +756,10 @@
             tbody.innerHTML = cachedGedsiList.map((item, idx) => `
                 <tr>
                     <td class="text-center align-middle">${idx + 1}</td>
-                    <td class="font-weight-bold text-dark align-middle">${item.title}</td>
-                    <td class="align-middle"><span class="badge badge-${item.badge_color || 'primary'}">${item.category}</span></td>
-                    <td class="small text-muted align-middle">${item.summary}</td>
-                    <td class="text-center align-middle">
+                    <td class="font-weight-bold text-dark align-middle">${escapeHtml(item.title)}</td>
+                    <td class="align-middle"><span class="badge badge-${escapeHtml(item.badge_color || 'primary')}">${escapeHtml(item.category)}</span></td>
+                    <td class="small text-muted align-middle">${escapeHtml(item.summary)}</td>
+                    <td class="text-center align-middle text-nowrap">
                         <button class="btn btn-warning btn-sm font-weight-bold text-dark mr-1" onclick="editGedsiItem(${item.id})">
                             <i class="fas fa-edit"></i> Edit
                         </button>
@@ -755,7 +782,7 @@
             document.getElementById("gedsi-summary").value = item.summary;
             document.getElementById("gedsi-points").value = item.key_points || "";
 
-            document.getElementById("gedsi-form-title").innerHTML = `<i class="fas fa-edit mr-1"></i> Edit Materi: ${item.title}`;
+            document.getElementById("gedsi-form-title").innerHTML = `<i class="fas fa-edit mr-1"></i> Edit Materi: ${escapeHtml(item.title)}`;
             document.getElementById("btn-save-gedsi").innerHTML = `<i class="fas fa-check mr-1"></i> Simpan Perubahan`;
             document.getElementById("btn-save-gedsi").className = "btn btn-warning text-dark btn-sm font-weight-bold px-4";
             document.getElementById("btn-cancel-edit-gedsi").classList.remove("d-none");
@@ -823,6 +850,9 @@
                 await loadAdminGedsiList();
             } catch (err) {
                 alert("Error: " + err.message);
+                btn.innerHTML = editId
+                    ? `<i class="fas fa-check mr-1"></i> Simpan Perubahan`
+                    : `<i class="fas fa-save mr-1"></i> Simpan Materi GEDSI`;
             } finally {
                 btn.disabled = false;
             }
