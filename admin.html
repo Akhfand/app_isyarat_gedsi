@@ -75,14 +75,19 @@
                     </div>
                 </div>
 
-                <!-- FORM 2: TAMBAH SOAL KUIS (BISINDO / GEDSI) -->
+                <!-- FORM 2: TAMBAH / EDIT SOAL KUIS (BISINDO / GEDSI) -->
                 <div class="col-lg-6 mb-4">
-                    <div class="card shadow border-0 h-100">
-                        <div class="card-header bg-success text-white font-weight-bold">
-                            <i class="fas fa-question-circle mr-2"></i> 2. Tambah Soal Kuis (Video BISINDO / Studi Kasus)
+                    <div class="card shadow border-0 h-100" id="quiz-form-card">
+                        <div class="card-header bg-success text-white font-weight-bold d-flex justify-content-between align-items-center" id="quiz-form-header">
+                            <span id="quiz-form-title"><i class="fas fa-question-circle mr-2"></i> 2. Tambah Soal Kuis (Video BISINDO / Studi Kasus)</span>
+                            <button type="button" id="btn-cancel-edit-quiz" class="btn btn-sm btn-light text-dark font-weight-bold d-none" onclick="resetQuizForm()">
+                                Batal Edit
+                            </button>
                         </div>
                         <div class="card-body">
                             <form id="form-quiz">
+                                <input type="hidden" id="quiz-edit-id" value="">
+
                                 <div class="form-row">
                                     <div class="form-group col-md-6">
                                         <label class="small font-weight-bold text-dark">Pilih Bab</label>
@@ -111,6 +116,7 @@
                                         <div id="wrap-upload-bisindo">
                                             <input type="file" id="quiz-vid-bisindo" class="form-control-file small" accept="video/mp4,video/webm">
                                         </div>
+                                        <small id="quiz-current-video-info" class="form-text text-muted d-none"></small>
                                     </div>
                                 </div>
 
@@ -209,7 +215,7 @@
                                     <th style="width: 90px;" class="text-center">Tipe</th>
                                     <th>Pertanyaan / Studi Kasus</th>
                                     <th>Jawaban Benar</th>
-                                    <th style="width: 110px;" class="text-center">Aksi</th>
+                                    <th style="width: 170px;" class="text-center">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody id="admin-quiz-table-body">
@@ -615,7 +621,7 @@
         });
 
         // =========================================================
-        // 2. KELOLA SOAL KUIS (LOAD, TAMBAH, HAPUS)
+        // 2. KELOLA SOAL KUIS (LOAD, TAMBAH, EDIT, HAPUS)
         // =========================================================
         async function loadAdminQuizList() {
             const tbody = document.getElementById("admin-quiz-table-body");
@@ -657,7 +663,10 @@
                         <td class="text-center align-middle">${typeBadge}</td>
                         <td class="small text-dark align-middle">${escapeHtml(q.question)}</td>
                         <td class="small text-success font-weight-bold align-middle">${escapeHtml(correctText)}</td>
-                        <td class="text-center align-middle">
+                        <td class="text-center align-middle text-nowrap">
+                            <button class="btn btn-warning btn-sm font-weight-bold text-dark mr-1" onclick="editQuizItem(${q.id})">
+                                <i class="fas fa-edit mr-1"></i> Edit
+                            </button>
                             <button class="btn btn-danger btn-sm font-weight-bold" onclick="deleteQuizItem(${q.id})">
                                 <i class="fas fa-trash-alt mr-1"></i> Hapus
                             </button>
@@ -665,6 +674,82 @@
                     </tr>
                 `;
             }).join("");
+        }
+
+        async function editQuizItem(id) {
+            const item = cachedQuizList.find(q => q.id === id);
+            if (!item) return;
+
+            document.getElementById("quiz-edit-id").value = item.id;
+            document.getElementById("quiz-chapter").value = String(item.chapter_id);
+            document.getElementById("quiz-type").value = item.type || "gedsi";
+            document.getElementById("quiz-question").value = item.question || "";
+
+            const opts = Array.isArray(item.options) ? item.options : [];
+            document.getElementById("opt-0").value = opts[0] || "";
+            document.getElementById("opt-1").value = opts[1] || "";
+            document.getElementById("opt-2").value = opts[2] || "";
+            document.getElementById("quiz-correct").value = String(item.correct_index ?? 0);
+            document.getElementById("quiz-explanation").value = item.explanation || "";
+            document.getElementById("quiz-vid-bisindo").value = "";
+
+            const videoBox = document.getElementById("quiz-video-inputs");
+            const infoEl = document.getElementById("quiz-current-video-info");
+
+            if (item.type === "video") {
+                videoBox.classList.remove("d-none");
+                await populateExistingVideoDropdowns();
+
+                const selectEl = document.getElementById("quiz-existing-bisindo");
+                if (item.video_bisindo && item.video_bisindo.startsWith("http")) {
+                    const hasOption = Array.from(selectEl.options).some(opt => opt.value === item.video_bisindo);
+                    if (!hasOption) {
+                        const fallbackOpt = document.createElement("option");
+                        fallbackOpt.value = item.video_bisindo;
+                        fallbackOpt.textContent = "[Video Saat Ini]";
+                        selectEl.appendChild(fallbackOpt);
+                    }
+                    selectEl.value = item.video_bisindo;
+                    toggleFileUploadInput();
+
+                    infoEl.innerHTML = `Video saat ini: <a href="${escapeHtml(item.video_bisindo)}" target="_blank" rel="noopener noreferrer" class="font-weight-bold">Lihat video</a>. Pilih opsi upload baru jika ingin menggantinya.`;
+                } else {
+                    selectEl.value = "";
+                    toggleFileUploadInput();
+                    infoEl.innerText = "Video saat ini: Belum ada video terpasang.";
+                }
+                infoEl.classList.remove("d-none");
+            } else {
+                videoBox.classList.add("d-none");
+                infoEl.innerText = "";
+                infoEl.classList.add("d-none");
+            }
+
+            document.getElementById("quiz-form-header").className = "card-header bg-warning text-dark font-weight-bold d-flex justify-content-between align-items-center";
+            document.getElementById("quiz-form-title").innerHTML = `<i class="fas fa-edit mr-2"></i> Edit Soal Kuis (Bab ${item.chapter_id})`;
+            document.getElementById("btn-save-quiz").className = "btn btn-warning text-dark btn-block font-weight-bold";
+            document.getElementById("btn-save-quiz").innerHTML = `<i class="fas fa-check mr-1"></i> Simpan Perubahan`;
+            document.getElementById("btn-cancel-edit-quiz").classList.remove("d-none");
+
+            document.getElementById("quiz-form-card").scrollIntoView({ behavior: "smooth" });
+            document.getElementById("quiz-question").focus();
+        }
+
+        function resetQuizForm() {
+            document.getElementById("form-quiz").reset();
+            document.getElementById("quiz-edit-id").value = "";
+
+            const infoEl = document.getElementById("quiz-current-video-info");
+            infoEl.innerText = "";
+            infoEl.classList.add("d-none");
+
+            document.getElementById("quiz-form-header").className = "card-header bg-success text-white font-weight-bold d-flex justify-content-between align-items-center";
+            document.getElementById("quiz-form-title").innerHTML = `<i class="fas fa-question-circle mr-2"></i> 2. Tambah Soal Kuis (Video BISINDO / Studi Kasus)`;
+            document.getElementById("btn-save-quiz").className = "btn btn-success btn-block font-weight-bold";
+            document.getElementById("btn-save-quiz").innerHTML = `<i class="fas fa-plus-circle mr-1"></i> Simpan Soal Kuis`;
+            document.getElementById("btn-cancel-edit-quiz").classList.add("d-none");
+
+            toggleQuizVideoFields();
         }
 
         async function deleteQuizItem(id) {
@@ -677,6 +762,10 @@
                 const { error } = await supabaseClient.from("questions").delete().eq("id", id);
                 if (error) throw error;
 
+                if (String(document.getElementById("quiz-edit-id").value) === String(id)) {
+                    resetQuizForm();
+                }
+
                 await loadAdminQuizList();
                 await safeRemoveStorageVideos([item.video_bisindo, item.video_sibi]);
                 await populateExistingVideoDropdowns();
@@ -688,19 +777,24 @@
         document.getElementById("form-quiz").addEventListener("submit", async (e) => {
             e.preventDefault();
             const btn = document.getElementById("btn-save-quiz");
+            const editId = document.getElementById("quiz-edit-id").value;
             btn.disabled = true;
             btn.innerText = "Menyimpan...";
 
             try {
                 const chapterId = parseInt(document.getElementById("quiz-chapter").value);
                 const type = document.getElementById("quiz-type").value;
-                let urlBisindo = null;
+                const existingItem = editId ? cachedQuizList.find(q => String(q.id) === String(editId)) : null;
+                const oldVideoUrl = existingItem ? existingItem.video_bisindo : null;
 
+                let urlBisindo = null;
                 if (type === "video") {
                     const existingBisindo = document.getElementById("quiz-existing-bisindo").value;
-                    urlBisindo = existingBisindo !== ""
-                        ? existingBisindo
-                        : await uploadVideoIfPresent("quiz-vid-bisindo", "bisindo", `quiz_bab${chapterId}`);
+                    const newUploadedUrl = await uploadVideoIfPresent("quiz-vid-bisindo", "bisindo", `quiz_bab${chapterId}`);
+
+                    urlBisindo = newUploadedUrl
+                        ? newUploadedUrl
+                        : (existingBisindo !== "" ? existingBisindo : (editId ? oldVideoUrl : null));
                 }
 
                 const optionsArray = [
@@ -709,7 +803,7 @@
                     document.getElementById("opt-2").value.trim()
                 ];
 
-                const { error } = await supabaseClient.from("questions").insert({
+                const payload = {
                     chapter_id: chapterId,
                     type: type,
                     video_bisindo: urlBisindo,
@@ -717,18 +811,38 @@
                     options: optionsArray,
                     correct_index: parseInt(document.getElementById("quiz-correct").value),
                     explanation: document.getElementById("quiz-explanation").value.trim()
-                });
+                };
 
-                if (error) throw error;
+                if (editId) {
+                    const { error } = await supabaseClient
+                        .from("questions")
+                        .update(payload)
+                        .eq("id", editId);
+                    if (error) throw error;
 
-                e.target.reset();
-                toggleQuizVideoFields();
-                await loadAdminQuizList();
+                    resetQuizForm();
+                    await loadAdminQuizList();
+
+                    if (oldVideoUrl && oldVideoUrl !== urlBisindo) {
+                        await safeRemoveStorageVideos([oldVideoUrl]);
+                        await populateExistingVideoDropdowns();
+                    }
+                } else {
+                    const { error } = await supabaseClient
+                        .from("questions")
+                        .insert(payload);
+                    if (error) throw error;
+
+                    resetQuizForm();
+                    await loadAdminQuizList();
+                }
             } catch (err) {
                 alert("Error: " + err.message);
+                btn.innerHTML = editId
+                    ? '<i class="fas fa-check mr-1"></i> Simpan Perubahan'
+                    : '<i class="fas fa-plus-circle mr-1"></i> Simpan Soal Kuis';
             } finally {
                 btn.disabled = false;
-                btn.innerHTML = '<i class="fas fa-plus-circle mr-1"></i> Simpan Soal Kuis';
             }
         });
 
